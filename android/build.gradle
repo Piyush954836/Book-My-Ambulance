@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' version '8.7.3' }
+def endpoint = providers.gradleProperty('bmaApi').orElse('https://example.invalid').get()
+if (!(endpoint ==~ /https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?/)) throw new GradleException('bmaApi must be an HTTPS origin')
+android {
+    namespace 'org.bma.driver'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.bma.driver'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+        resValue 'string', 'api_origin', endpoint
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,70 @@
+paths:
+
+  /api/auth/register:
+    post:
+      tags:
+        - Auth
+
+      summary: Register Hospital Admin
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+
+      responses:
+
+        "201":
+          description: Hospital registered successfully
+
+          content:
+            application/json:
+              schema:
+                type: object
+
+                properties:
+                  message:
+                    type: string
+
+                  role:
+                    type: string
+
+        "400":
+          description: Email already exists
+
+        "500":
+          description: Internal server error
+
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+
+      summary: Login Admin or Staff
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+
+      responses:
+
+        "200":
+          description: Login successful
+
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+        "401":
+          description: Invalid credentials
+
+        "404":
+          description: Account not found

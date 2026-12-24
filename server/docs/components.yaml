@@ -1,0 +1,142 @@
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+        - hospital_name
+        - address
+        - latitude
+        - longitude
+
+      properties:
+        name:
+          type: string
+
+        email:
+          type: string
+
+        password:
+          type: string
+
+        hospital_name:
+          type: string
+
+        address:
+          type: string
+
+        latitude:
+          type: number
+
+        longitude:
+          type: number
+
+    LoginRequest:
+      type: object
+
+      required:
+        - email
+        - password
+
+      properties:
+        email:
+          type: string
+
+        password:
+          type: string
+
+    LoginResponse:
+      type: object
+
+      properties:
+        token:
+          type: string
+
+        user:
+          type: object
+
+          properties:
+            id:
+              type: integer
+
+            name:
+              type: string
+
+            role:
+              type: string
+
+            hospital:
+              type: string
+
+            address:
+              type: string
+
+            department:
+              type: string
+
+            resource:
+              type: string
+
+    Doctor:
+      type: object
+
+      properties:
+        id:
+          type: integer
+
+        doctor_name:
+          type: string
+
+        department:
+          type: string
+
+        is_available:
+          type: boolean
+
+    Resource:
+      type: object
+
+      properties:
+        id:
+          type: integer
+
+        resource_name:
+          type: string
+
+        current_count:
+          type: integer
+
+        department:
+          type: string
+
+    Staff:
+      type: object
+
+      properties:
+        id:
+          type: integer
+
+        name:
+          type: string
+
+        email:
+          type: string
+
+        department:
+          type: string
+
+        resource:
+          type: string
+
+        role:
+          type: string

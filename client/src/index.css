@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Design tokens. Compact, clinical UI: one sans family, small radii, quiet borders.
+   Colours keep the existing blue brand; semantic colours use Tailwind's emerald/amber/red. */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+
+  --color-canvas: #f6f7f9;
+  --color-line: #e3e6eb;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-canvas text-slate-900 font-sans antialiased;
+    font-size: 14px;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection { @apply bg-brand-100; }
+  :focus-visible { @apply outline-none; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+:root{--color-brand-50:#eefaf8;--color-brand-100:#d0f2ed;--color-brand-500:#11988b;--color-brand-600:#08776f;--color-brand-700:#075f5c;--color-canvas:#f2f6f8;--color-line:#dce5eb}
+:focus-visible{outline:3px solid #0b988d;outline-offset:3px}
+button:not(:disabled),summary{cursor:pointer}
+button,a,input,select{transition:background-color .16s,box-shadow .16s,border-color .16s}
+button:disabled{cursor:not-allowed}
+@media(max-width:640px){input,select,textarea{font-size:16px!important}}
+
+.auth-frame{background:radial-gradient(ellipse at top left,#d3f1ed,transparent 55%),#edf3f8}
+.auth-window{background:#fff;display:grid;width:min(100%,960px);border-radius:26px;box-shadow:0 20px 70px #14395416;overflow:hidden}
+.auth-intro{display:none;background:radial-gradient(circle at 110% 105%,#17877d 0 23%,transparent 23.3% 29%,#ffffff12 29.3% 29.6%,transparent 30% 37%,#ffffff12 37.2% 37.4%,transparent 37.6%),linear-gradient(145deg,#102541,#075f5c);color:white;padding:52px 38px;min-height:450px}
+.auth-intro h2{font-size:42px;font-weight:750;line-height:1.07;letter-spacing:-.045em;margin:46px 0 18px}
+.auth-intro p{font-size:16px;line-height:1.65;color:#d4e7eb}
+.capacity-tile{border-radius:16px;box-shadow:0 4px 15px #10254108}
+.operations{background:linear-gradient(170deg,#e1f3f1,transparent 28rem),#f4f7fa}
+.operations article{overflow-wrap:anywhere}
+.operations article:has([role=alert]){border-left:4px solid #ce2440}
+.operations form{max-width:540px;width:100%}
+.operations form input{display:block;margin-top:.35rem}
+.operations form label{font-weight:600}
+.operations form input{font-weight:400}
+.operations fieldset{min-width:0}
+@media(min-width:820px){.auth-window{grid-template-columns:45% 55%}.auth-intro{display:block}}
+@media(max-width:819px){.auth-window{max-width:540px}}

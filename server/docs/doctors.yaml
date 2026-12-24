@@ -1,0 +1,101 @@
+paths:
+
+  /api/doctors:
+
+    get:
+      tags:
+        - Doctors
+
+      summary: Get Doctors
+
+      security:
+        - bearerAuth: []
+
+      responses:
+
+        "200":
+          description: Doctor list
+
+          content:
+            application/json:
+              schema:
+                type: array
+
+                items:
+                  $ref: '#/components/schemas/Doctor'
+
+  /api/doctors/toggle:
+
+    post:
+      tags:
+        - Doctors
+
+      summary: Toggle Doctor Availability
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              type: object
+
+              required:
+                - id
+                - status
+
+              properties:
+
+                id:
+                  type: integer
+                  example: 1
+
+                status:
+                  type: boolean
+                  example: true
+
+      responses:
+
+        "200":
+          description: Status updated
+
+  /api/doctors/add:
+
+    post:
+      tags:
+        - Doctors
+
+      summary: Add Doctor
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              type: object
+
+              required:
+                - name
+                - dept
+
+              properties:
+
+                name:
+                  type: string
+                  example: Dr Sharma
+
+                dept:
+                  type: string
+                  example: Emergency
+
+      responses:
+
+        "201":
+          description: Doctor added

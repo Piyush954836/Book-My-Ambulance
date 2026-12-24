@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Phone-first emergency app. Red is the action colour and is used only for the
+   SOS button and genuine warnings; everything else stays quiet so it can't compete. */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+
+  --color-canvas: #f6f7f9;
+  --color-line: #e3e6eb;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-canvas text-slate-900 font-sans antialiased;
+    font-size: 15px;
+    /* Stops iOS zooming when a field is focused, and rubber-banding behind the fixed bars. */
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+  /* A tap on a button shouldn't flash the mobile highlight box. */
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { @apply outline-none; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+:root{--color-brand-50:#eefaf8;--color-brand-100:#d0f2ed;--color-brand-500:#11988b;--color-brand-600:#08776f;--color-brand-700:#075f5c;--color-canvas:#f2f6f8;--color-line:#dce5eb}
+:focus-visible{outline:3px solid #0b988d;outline-offset:3px}
+button:not(:disabled),summary{cursor:pointer}
+button,a,input,select{transition:background-color .16s,box-shadow .16s,border-color .16s}
+button:disabled{cursor:not-allowed}
+@media(max-width:640px){input,select,textarea{font-size:16px!important}}
+
+.booking{background:linear-gradient(155deg,#e1f3f1,transparent 34rem),var(--color-canvas)}
+.booking .quick{display:flex;align-items:center;gap:.5rem;padding:.65rem .85rem;background:white;color:#075f5c;font-size:.875rem;font-weight:600;border-radius:12px;border:1px solid #c6dedc}
+.booking .quick:hover{background:#edfffc}
+.pickup-panel,.request-info>section,.request-info>details{background:white;border:1px solid var(--color-line);border-radius:20px;padding:clamp(14px,2vw,23px);box-shadow:0 5px 16px #123d4a06;min-width:0}
+.request-info{min-width:0}
+.request-info>details{padding:3px}
+.booking h2{font-size:1rem;letter-spacing:-.02em}
+.booking .fixed.bottom-0{box-shadow:0 -8px 36px #1435520d}
+.booking .fixed.bottom-0>div{max-width:70rem}
+.booking .fixed.bottom-0 p{font-size:.85rem}
+.booking .fixed.bottom-0 button{background:#c92640;box-shadow:0 4px 12px #9e123422}
+.booking .fixed.bottom-0 button:disabled{background:#677689;opacity:1}
+.booking .fixed.bottom-0 button:hover:enabled{background:#aa1832}
+
+@media(min-width:1024px) and (min-height:1020px){.pickup-panel{position:sticky;top:1rem}}
+.booking input{scroll-margin-bottom:10rem}

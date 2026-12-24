@@ -1,0 +1,73 @@
+paths:
+
+  /api/staff:
+
+    get:
+      tags:
+        - Staff
+
+      summary: Get Hospital Staff
+
+      security:
+        - bearerAuth: []
+
+      responses:
+
+        "200":
+          description: Staff List
+
+          content:
+            application/json:
+              schema:
+                type: array
+
+                items:
+                  $ref: '#/components/schemas/Staff'
+
+  /api/staff/add:
+
+    post:
+      tags:
+        - Staff
+
+      summary: Create Staff Account
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              type: object
+
+              required:
+                - name
+                - email
+                - password
+                - dept
+
+              properties:
+
+                name:
+                  type: string
+
+                email:
+                  type: string
+
+                password:
+                  type: string
+
+                dept:
+                  type: string
+                  example: Emergency
+
+      responses:
+
+        "201":
+          description: Staff created
+
+        "400":
+          description: Email already exists

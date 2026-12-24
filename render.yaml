@@ -1,0 +1,46 @@
+# Supply a separate managed MySQL 8 database and both public frontend origins.
+services:
+  - type: web
+    name: bma-api
+    runtime: node
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start -w server
+    healthCheckPath: /
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CLIENT_URL, sync: false }
+      - { key: USER_APP_URL, sync: false }
+      - { key: DB_HOST, sync: false }
+      - { key: DB_PORT, sync: false }
+      - { key: DB_USER, sync: false }
+      - { key: DB_PASSWORD, sync: false }
+      - { key: DB_NAME, sync: false }
+      - { key: DB_SSL, value: "true" }
+      - { key: EMERGENCY_NUMBER, sync: false }
+      - { key: ROUTING_PROVIDER, value: none }
+  - type: web
+    name: bma-client
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build -w client
+    staticPublishPath: ./client/dist
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: VITE_API_URL, sync: false }
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+  - type: web
+    name: bma-user-app
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build -w user-app
+    staticPublishPath: ./user-app/dist
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: VITE_API_URL, sync: false }
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

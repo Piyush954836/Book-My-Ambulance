@@ -1,0 +1,110 @@
+paths:
+
+  /api/resources:
+
+    get:
+      tags:
+        - Resources
+
+      summary: Get Resources
+
+      security:
+        - bearerAuth: []
+
+      responses:
+
+        "200":
+          description: Resource List
+
+          content:
+            application/json:
+              schema:
+                type: array
+
+                items:
+                  $ref: '#/components/schemas/Resource'
+
+  /api/resources/update:
+
+    patch:
+      tags:
+        - Resources
+
+      summary: Update Resource Count
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              type: object
+
+              required:
+                - id
+                - newValue
+
+              properties:
+
+                id:
+                  type: integer
+
+                newValue:
+                  type: integer
+                  minimum: 0
+
+      responses:
+
+        "200":
+          description: Resource updated
+
+        "400":
+          description: Invalid resource count
+
+  /api/resources/init:
+
+    post:
+      tags:
+        - Resources
+
+      summary: Initialize Resource
+
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+
+        content:
+          application/json:
+            schema:
+              type: object
+
+              required:
+                - name
+                - department
+
+              properties:
+
+                name:
+                  type: string
+                  example: ICU Beds
+
+                value:
+                  type: integer
+                  example: 25
+
+                department:
+                  type: string
+                  example: Emergency
+
+      responses:
+
+        "201":
+          description: Resource created
+
+        "200":
+          description: Existing resource updated
