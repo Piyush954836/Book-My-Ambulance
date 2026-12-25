@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+export const showcase = import.meta.env.MODE === 'showcase';
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 const TOKEN_KEY = 'bma.userToken';
 const DEVICE_KEY = 'bma.deviceId';

@@ -13,7 +13,7 @@ import AlertBanner from '../components/AlertBanner'
 import ToastContainer from '../components/ToastContainer'
 import IncomingRequestAlert from '../components/dispatch/IncomingRequestAlert'
 import DriverApp from '../components/driver/DriverApp'
-import { getToken, getStoredUser, saveSession, clearSession, connectSocket, disconnectSocket, AUTH_EVENT, socket } from './api'
+import { showcase, getToken, getStoredUser, saveSession, clearSession, connectSocket, disconnectSocket, AUTH_EVENT, socket } from './api'
 import { TooltipProvider, Tip, Button, Skeleton, cn } from './ui'
 
 // Map screens pull in Leaflet, so they load on first visit instead of with the app.
@@ -47,7 +47,11 @@ const AuthLayout = ({ top, children, wide }) => (
     <ToastContainer />
     <nav className="min-h-16 py-2 gap-2 flex-wrap bg-white border-b border-line px-4 sm:px-6 flex justify-between items-center">
       <Brand />
-      <div className="flex gap-4 items-center"><a className="text-sm text-blue-700" href="/operations">Operations</a>{top}</div>
+      <div className="flex gap-4 items-center">
+        <a className="text-sm text-blue-700" href="/operations">Operations</a>
+        {showcase && <a href="/book" className="inline-flex gap-2 items-center rounded-lg px-4 py-2.5 font-semibold bg-teal-800 text-white"><Ambulance size={18}/>Book an ambulance</a>}
+        {top}
+      </div>
     </nav>
     <main className="auth-frame flex-1 flex flex-col items-center justify-center px-4 py-8">
       <div className="auth-window">
@@ -90,6 +94,7 @@ function App() {
   const handleLogout = useCallback((message) => {
     disconnectSocket();
     clearSession();
+    setIsLogin(true);
     setUser(null);
     setAlerts([]);
     setActiveTab('dashboard');
@@ -132,6 +137,23 @@ function App() {
 
   // --- Auth View ---
   if (!isLoggedIn) {
+    if (showcase) return (
+      <AuthLayout>
+        <p className="font-semibold text-teal-800 text-sm mb-2">Hospital demo</p>
+        <h1 className="text-2xl font-bold text-slate-900">{isLogin ? 'Sign in' : 'Create your account'}</h1>
+        <p className="text-sm text-slate-600 mt-2 mb-6">
+          {isLogin ? 'Open your dashboard or book an ambulance as a guest.' : 'Get a sample hospital with doctors and beds ready to explore.'}
+        </p>
+        <Login key={String(isLogin)} signup={!isLogin} onSuccess={handleAuthSuccess}/>
+        <div className="text-center mt-5">
+          {isLogin ? 'New here? ' : 'Already registered? '}
+          <button className="font-semibold text-blue-700 hover:underline" onClick={() => setIsLogin(!isLogin)}>
+            {isLogin ? 'Create account' : 'Sign in instead'}
+          </button>
+        </div>
+        <p className="mt-6 border-t border-line pt-4 text-xs text-slate-500">Use fictional details only. This demo does not send emergency services.</p>
+      </AuthLayout>
+    );
     return (
       <AuthLayout
         wide={!isLogin}
@@ -206,6 +228,7 @@ function App() {
               <Building2 size={15} className="text-slate-400 shrink-0" />
               <span className="text-sm font-medium text-slate-700 truncate">{user.hospital}</span>
             </div>
+            {showcase && <a className="shrink-0 text-teal-800 font-semibold" href="/book">Book a ride</a>}
             <div className="ml-auto">
               <Tip content={connected ? 'Receiving live updates' : 'Reconnecting… changes from others may be delayed'}>
                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">

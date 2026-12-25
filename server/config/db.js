@@ -1,5 +1,11 @@
 const mysql = require('mysql2');
 require('dotenv').config();
+const showcase = process.argv.includes('--showcase');
+if (showcase && process.env.JWT_SECRET?.length >= 32) {
+    // Tokens must not carry over when switching this service back to its normal database.
+    process.env.JWT_SECRET = require('node:crypto').createHmac('sha256', process.env.JWT_SECRET)
+        .update('bma_demo').digest('hex');
+}
 
 // SSL is required by most hosted MySQL providers (Aiven, TiDB Cloud).
 // DB_SSL=true turns it on; DB_SSL_CA optionally holds the provider's CA certificate (PEM text).
@@ -12,7 +18,7 @@ const connectionOptions = {
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+    database: showcase ? 'bma_demo' : process.env.DB_NAME,
     ...(process.env.DB_SERVER_PUBLIC_KEY?{serverPublicKey:process.env.DB_SERVER_PUBLIC_KEY.replace(/\\n/g,"\n")} :{}),
     ssl
 };
@@ -30,3 +36,4 @@ const db = pool.promise();
 
 module.exports = db;
 module.exports.connectionOptions = connectionOptions;
+module.exports.showcase = showcase;

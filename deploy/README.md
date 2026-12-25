@@ -1,5 +1,7 @@
 # Deploy Book My Ambulance on Render
 
+For the presentation with one Vercel URL, a Render API and instant signup, use the [demo instructions](../README.md#one-vercel-site-and-a-separate-render-api). This guide covers the manual verification workflow.
+
 Use one persistent Node web service, two static sites and a separate managed MySQL 8 database. The root [render.yaml](../render.yaml) describes the three web services. Both sites use the same API.
 
 ## 1. Prepare staging

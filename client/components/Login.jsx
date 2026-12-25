@@ -4,7 +4,7 @@ import { api, getErrorMessage, saveSession } from '../src/api';
 import { Mail } from 'lucide-react';
 import { Button, Input, PasswordInput, Field } from '../src/ui';
 
-const Login = ({ onSuccess }) => {
+const Login = ({ onSuccess, signup = false }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
@@ -17,12 +17,12 @@ const Login = ({ onSuccess }) => {
         setLoading(true);
         setError('');
         try {
-            const response = await api.post('/api/auth/login', { email, password });
+            const response = await api.post(signup ? '/api/auth/demo' : '/api/auth/login', { email: email.trim(), password });
             saveSession(response.data.token, response.data.user);
             onSuccess();
         } catch (err) {
             if(err.response?.data?.verificationToken){setReview(err.response.data.verificationToken);setPassword('')}
-            setError(getErrorMessage(err, 'Sign-in failed. Check your email and password.'));
+            setError(getErrorMessage(err, signup ? 'Could not create your account. Please try again.' : 'Sign-in failed. Check your email and password.'));
             setLoading(false);
         }
     };
@@ -34,14 +34,15 @@ const Login = ({ onSuccess }) => {
                     value={email} onChange={(e) => setEmail(e.target.value)} required />
             </Field>
             <Field label="Password" htmlFor="login-password">
-                <PasswordInput id="login-password" autoComplete="current-password"
+                <PasswordInput id="login-password" autoComplete={signup ? 'new-password' : 'current-password'}
+                    minLength={signup ? 6 : undefined} placeholder={signup ? 'At least 6 characters' : undefined}
                     value={password} onChange={(e) => setPassword(e.target.value)} required />
             </Field>
 
             {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
 
             <Button type="submit" size="lg" disabled={loading} className="w-full mt-1">
-                {loading ? 'Signing in…' : 'Sign in'}
+                {signup ? (loading ? 'Creating account…' : 'Create account') : (loading ? 'Signing in…' : 'Sign in')}
             </Button>
         </form>
     );

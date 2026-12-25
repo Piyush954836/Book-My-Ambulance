@@ -29,12 +29,12 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000";
-// The citizen app is a separate front-end on its own origin.
-const USER_APP_URL = process.env.USER_APP_URL || "http://localhost:3001";
-const ALLOWED_ORIGINS = [...new Set([CLIENT_URL, USER_APP_URL])];
+const CLIENT_URL = new URL(process.env.CLIENT_URL || "http://localhost:3000").origin;
+const USER_APP_URL = new URL(process.env.USER_APP_URL || "http://localhost:3001").origin;
+const ALLOWED_ORIGINS = db.showcase ? [CLIENT_URL] : [...new Set([CLIENT_URL, USER_APP_URL])];
 
 // 1. Middleware
+if (db.showcase) app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: ALLOWED_ORIGINS })); // The hospital portal and the citizen app
 app.use(express.json());
@@ -118,8 +118,7 @@ app.use("/api/driver", driverRoutes);
 app.use("/api/public", require("./routes/publicExtras"));
 app.use("/api/public", publicRoutes);
 
-// Health Check Route
-app.get("/", (req, res) => {
+app.get(["/", "/health"], (req, res) => {
   res.send("Hospital Coordination API is running...");
 });
 

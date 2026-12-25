@@ -5,3 +5,4 @@ dist/
 *.log
 test-results/
 /.npmrc
+/server/db/demo/logins.local.txt

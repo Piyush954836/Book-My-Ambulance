@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Ambulance, CalendarClock, MapPin, Siren, ChevronRight, ShieldCheck, Phone, Loader2, AlertTriangle, History as HistoryIcon } from 'lucide-react';
-import { api, errorText } from '../api';
+import { api, errorText, showcase } from '../api';
 import { COMPLAINT_ICONS, WHO, SEVERITY, telHref } from '../constants';
 import { Button, Input, Field, Select, Switch, Choice, Notice, Skeleton, Screen, BottomBar } from '../ui';
 
@@ -99,9 +99,11 @@ const Booking = ({ config, profile, emergencyNumber, onBooked, onOpenHistory, on
 <header className="bg-white border-b border-line">
 <div className="mx-auto max-w-6xl px-4 py-3 flex items-center gap-3 flex-wrap">
 <div className="flex items-center gap-2 mr-auto font-bold tracking-tight text-lg"><span className="rounded-xl bg-teal-800 p-2 text-white"><Ambulance/></span>Book My Ambulance</div>
-<a className="inline-flex items-center gap-2 bg-rose-50 rounded-full px-4 py-2 font-semibold text-rose-800" href={telHref(emergencyNumber)}><Phone size={16}/>Call {emergencyNumber}</a>
+{showcase ? <a href="/" className="text-teal-800 font-semibold">Hospital portal</a> :
+<a className="inline-flex items-center gap-2 bg-rose-50 rounded-full px-4 py-2 font-semibold text-rose-800" href={telHref(emergencyNumber)}><Phone size={16}/>Call {emergencyNumber}</a>}
 </div></header>
 <main className="mx-auto max-w-6xl px-4">
+{showcase && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-amber-950">Demo only. Use fictional details. No real ambulance will be sent.</p>}
 <div className="flex flex-wrap items-center justify-between gap-3 py-5 lg:py-8">
 <h1 className="text-2xl lg:text-4xl tracking-tight font-bold">Request an ambulance</h1>
 <div className="flex items-center gap-2">

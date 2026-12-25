@@ -2,7 +2,21 @@
 
 The migration branch runs a shared Node.js API backed by MySQL 8. The caller and hospital portals are separate React applications. Android drivers use the same API.
 
-See [Deploy the web applications](deploy/README.md) for hosting and configuration.
+## One Vercel site and a separate Render API
+
+Run `npm run demo:one` with the local prerequisites below and open http://localhost:3000.
+Use **Create account** to open a sample hospital immediately, or **Book an ambulance** to try the guest flow.
+Use fictional data only. The local database is discarded on shutdown.
+
+For the hosted demo, use the `migration` branch and repository root on both services.
+
+1. Keep the Render web service's database settings and JWT secret. Set Build Command to `npm ci --omit=dev` and Start Command to `npm run showcase`.
+2. Import the repository once in Vercel. Leave Root Directory at the repository root. Set `VITE_API_URL` to the Render origin, such as `https://your-api.onrender.com`. The root `vercel.json` builds both apps and publishes `dist/showcase`.
+3. On Render set `CLIENT_URL` to the Vercel production origin, such as `https://your-site.vercel.app`. Redeploy the API. Both apps share this origin for the demo. Omit paths such as `/api` and `/book` from both settings.
+
+Share the Vercel URL. It opens the hospital portal at `/`, guest booking at `/book`, and the operator desk at `/operations`.
+Showcase mode always uses the separate, persistent `bma_demo` database. If your database user cannot create it, create it first and grant that user access.
+No seed is needed for signup. Operator and driver accounts are separate. The [three-service Render blueprint](deploy/README.md) is for the separate manual verification workflow.
 
 ## Run a local demonstration
 

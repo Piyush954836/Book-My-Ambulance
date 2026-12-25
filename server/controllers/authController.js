@@ -4,8 +4,12 @@ const jwt = require('jsonwebtoken');
 const { logActivity } = require('../services/activity');
 
 const { issue } = require('../routes/verification');
-exports.register = async (req, res) => {
-    const { name, email, password, hospital_name, address, city, latitude, longitude } = req.body;
+exports.register = async (req, res, demo = false) => {
+    const { email, password } = req.body;
+    const { name, hospital_name, address, city, latitude, longitude } = demo ? {
+        name: 'Demo Admin', hospital_name: 'Demo Hospital', address: 'Demo Road',
+        city: 'Kolkata', latitude: 22.58, longitude: 88.38
+    } : req.body;
 
     const conn = await db.getConnection();
     try {
@@ -24,6 +28,22 @@ exports.register = async (req, res) => {
             [hospital.insertId, name, email, hashedPassword, 'admin']
         );
 
+        if (demo && db.showcase) {
+            await conn.query('UPDATE hospitals SET verified_at=NOW() WHERE id=?', [hospital.insertId]);
+            await conn.query('UPDATE users SET verified_at=NOW() WHERE id=?', [admin.insertId]);
+            await conn.query(`INSERT INTO hospital_resources
+                (hospital_id, department_id, resource_type_id, current_count, capacity)
+                SELECT ?, d.id, r.id, IF(r.name='Beds',12,3), IF(r.name='Beds',20,5)
+                FROM departments d CROSS JOIN resource_types r`, [hospital.insertId]);
+            await conn.query(`INSERT INTO doctors (hospital_id, department_id, name, status, verified_at)
+                SELECT ?, id, 'Dr Demo', 'on_duty', NOW() FROM departments WHERE name='Emergency'`,
+                [hospital.insertId]);
+            const session = createSession({ id: admin.insertId, name, role: 'admin',
+                hospital_id: hospital.insertId, hospital_name, hospital_address: address,
+                department: null, doctor_id: null, ambulance_id: null });
+            await conn.commit();
+            return res.status(201).json(session);
+        }
         await conn.commit();
 
         res.status(201).json({
@@ -55,6 +75,11 @@ const sessionUser = (user) => ({
     must_change_password: Boolean(user.must_change_password)
 });
 
+const createSession = user => ({
+    token: jwt.sign({ id: user.id, role: user.role, hospital_id: user.hospital_id }, process.env.JWT_SECRET, { expiresIn: '24h' }),
+    user: sessionUser(user)
+});
+
 exports.login = async (req, res) => {
     const { email, password } = req.body;
 
@@ -83,13 +108,7 @@ exports.login = async (req, res) => {
         if (!user.verified_at || !user.hospital_verified) return res.status(403).json({message:'Review your verification status.',verificationToken:issue(user.id)});
 
         // Only identity goes in the token; role/department are re-read on every request.
-        const token = jwt.sign(
-            { id: user.id, role: user.role, hospital_id: user.hospital_id },
-            process.env.JWT_SECRET,
-            { expiresIn: '24h' }
-        );
-
-        res.json({ token, user: sessionUser(user) });
+        res.json(createSession(user));
 
     } catch (err) {
         console.error("Login Error:", err);

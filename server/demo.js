@@ -144,6 +144,31 @@ async function demo() {
   require("./services/shiftScheduler").startShiftScheduler();
   server.listen(apiPort, "localhost");
   await once(server, "listening");
+  if (db.showcase) {
+    // Build with the local API origin and serve the same static files and routes as Vercel.
+    execFileSync(process.execPath, [process.env.npm_execpath, "run", "build:showcase"], {
+      windowsHide: true,
+      stdio: "inherit",
+    });
+    const express = require("express");
+    const site = express();
+    const config = require("../vercel.json");
+    const root = path.resolve(__dirname, "..", config.outputDirectory);
+    for (const { source, destination } of config.rewrites) {
+      site.get(source, (req, res) => res.sendFile(path.join(root, destination)));
+    }
+    site.use(express.static(root));
+    const frontend = site.listen(staffPort, "localhost");
+    await once(frontend, "listening");
+    portals.push(frontend);
+    console.log("Demo " + local(staffPort));
+    if (process.argv.includes("--check")) {
+      await require("./tests/showcase")(local(staffPort), local(apiPort));
+      return stop(0);
+    }
+    console.log("Temporary operator logins\n" + credentials.join("\n"));
+    return;
+  }
   const { createRequire } = require("node:module");
   const { pathToFileURL } = require("node:url");
   const { createServer } = await import(
