@@ -26,7 +26,7 @@ async function ensureDatabase(dbName) {
     }
 }
 
-async function runMigrations() {
+async function runMigrations({ dialect } = {}) {
     const dbName = connectionOptions.database;
     if (!dbName) throw new Error('DB_NAME is not set');
 
@@ -40,6 +40,9 @@ async function runMigrations() {
                 applied_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )`);
 
+        const [[server]] = await conn.query('SELECT VERSION() AS version');
+        const tidb = dialect === 'tidb' || /tidb/i.test(server.version) || /\.tidbcloud\.com$/i.test(connectionOptions.host);
+        if (tidb) console.log('Using TiDB-compatible migrations');
         const [rows] = await conn.query('SELECT name FROM schema_migrations');
         const applied = new Set(rows.map(r => r.name));
 
@@ -52,7 +55,17 @@ async function runMigrations() {
             if (file.endsWith('.js')) {
                 await require(fullPath).up(conn);
             } else {
-                await conn.query(fs.readFileSync(fullPath, 'utf8'));
+                const sql = fs.readFileSync(fullPath, 'utf8');
+                try {
+                    if (tidb && /^(005|006|007|008|009|010|011|012|013|015|016|017)_/.test(file)) {
+                        await require('./tidb').applyTiDB(conn, sql);
+                    } else {
+                        await conn.query(sql);
+                    }
+                } catch (err) {
+                    err.message = file + ': ' + err.message;
+                    throw err;
+                }
             }
             await conn.query('INSERT INTO schema_migrations (name) VALUES (?)', [file]);
             console.log(`🗄️  Applied migration ${file}`);

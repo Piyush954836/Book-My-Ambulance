@@ -36,7 +36,55 @@ async function isolatedDatabase(t) {
   });
   await conn.query("CREATE DATABASE ??", [database]);
   created = true;
-  await require("../db/migrate").runMigrations();
+  // Simulate a Render restart after TiDB committed the column but not its unique key.
+  const bootstrap = await mysql.createConnection({
+    ...db.connectionOptions,
+    multipleStatements: true,
+  });
+  try {
+    const read = (name) =>
+      require("node:fs").readFileSync(
+        require("node:path").join(__dirname, "../db/migrations", name),
+        "utf8",
+      );
+    await bootstrap.query(read("001_initial_schema.sql"));
+    const { applyTiDB } = require("../db/tidb");
+    const executed = [];
+    await assert.rejects(
+      applyTiDB(
+        {
+          query(sql, params) {
+            if (sql.startsWith("ALTER TABLE users ADD UNIQUE KEY")) {
+              throw new Error("Simulated interruption before unique index");
+            }
+            if (sql.startsWith("ALTER TABLE users ADD COLUMN")) executed.push(sql);
+            return bootstrap.query(sql, params);
+          },
+        },
+        read("005_staff_roster_activity.sql"),
+      ),
+      /Simulated interruption/,
+    );
+    assert.deepEqual(executed, [
+      "ALTER TABLE users ADD COLUMN doctor_id INT NULL AFTER department_id",
+    ]);
+    const { runMigrations } = require("../db/migrate");
+    await runMigrations({ dialect: "tidb" });
+    await runMigrations({ dialect: "tidb" });
+    const [unique] = await bootstrap.query(
+      "SHOW INDEX FROM users WHERE Key_name='uq_users_doctor'",
+    );
+    assert.equal(unique.length, 1);
+    assert.equal(unique[0].Non_unique, 0);
+    assert.equal(unique[0].Column_name, "doctor_id");
+    const [active] = await bootstrap.query(
+      "SHOW INDEX FROM incidents WHERE Key_name='one_request_per_device'",
+    );
+    assert.equal(active.length, 2);
+    assert.equal(active[0].Non_unique, 0);
+  } finally {
+    await bootstrap.end();
+  }
   return db;
 }
 
